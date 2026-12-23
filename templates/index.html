@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block sadrzaj %}
+<div class="uvod">
+  <h1>Dobrodošli u Ski centar <span class="akcenat">{{ SAJT.naziv }}</span></h1>
+  <p>Prodaja i rezervacija skija vodećih svetskih brendova – <strong>Atomic, Fischer, Elan i Head</strong> – kao i profesionalni časovi skijanja sa licenciranim instruktorima.</p>
+  <p>Izaberite svoj par skija iz ponude, rezervišite ga za željene datume ili zakažite čas sa instruktorom – sve na jednom mestu.</p>
+  <div class="dugmad-detajl" style="margin-top:18px;">
+    <a class="dugme dugme-zuto" href="{{ url_for('ponuda') }}">Pogledaj ponudu skija</a>
+    <a class="dugme dugme-primarno" href="{{ url_for('rezervacija') }}">Rezerviši skije</a>
+    <a class="dugme dugme-sekundarno" href="{{ url_for('casovi') }}">Časovi skijanja</a>
+  </div>
+  <div class="prednosti">
+    <div class="prednost"><h3>Besplatna dostava</h3><p>Za sve porudžbine preko 500 € širom Srbije.</p></div>
+    <div class="prednost"><h3>Servis skija</h3><p>Šlajfovanje podloge, brušenje ivica i podešavanje vezova.</p></div>
+    <div class="prednost"><h3>Škola skijanja</h3><p>Individualni časovi za osnovni, srednji i napredni nivo.</p></div>
+  </div>
+</div>
+{% endblock %}

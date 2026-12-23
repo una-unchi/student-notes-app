@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block naslov %}Finansijska služba – {{ SAJT.naziv }}{% endblock %}
+{% block sadrzaj %}
+<div class="panel-vrh">
+  <h1>Dobrodošli, {{ ja.ime_zaposlenog }} {{ ja.prezime_zaposlenog }}</h1>
+  <form method="post" action="{{ url_for('odjava') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="dugme dugme-sekundarno">Odjavi se</button>
+  </form>
+</div>
+
+<h2>Kupljene skije</h2>
+{% if kupovine %}
+<div class="tabela-okvir">
+<table class="tabela-podaci">
+  <tr><th>Datum</th><th>Kupac</th><th>Kontakt</th><th>Skije</th><th>Količina</th><th>Iznos</th><th>Način plaćanja</th><th>Plaćeno</th></tr>
+  {% for k in kupovine %}
+  <tr>
+    <td>{{ k.datum_narudzbine | datum }}</td>
+    <td>{{ k.ime_klijenta }} {{ k.prezime_klijenta }}</td>
+    <td>{{ k.telefon_klijenta }}<br>{{ k.email_klijenta }}</td>
+    <td>{{ k.brend }} {{ k.model }}</td>
+    <td>{{ k.narucena_kolicina }}</td>
+    <td>{{ k.iznos }} RSD</td>
+    <td>{{ k.nacin_placanja or '' }}</td>
+    <td>{% if k.placeno %}<b class="status-da">Da</b>{% else %}<b class="status-ne">Ne</b>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}<p class="nema-rezultata">Još nema kupovina.</p>{% endif %}
+
+<h2>Rezervacije skija</h2>
+{% if rezervacije %}
+<div class="tabela-okvir">
+<table class="tabela-podaci">
+  <tr><th>Od</th><th>Do</th><th>Klijent</th><th>Kontakt</th><th>Skije</th><th>Količina</th></tr>
+  {% for r in rezervacije %}
+  <tr>
+    <td>{{ r.datum_od | datum }}</td>
+    <td>{{ r.datum_do | datum }}</td>
+    <td>{{ r.ime_klijenta }} {{ r.prezime_klijenta }}</td>
+    <td>{{ r.telefon_klijenta }}<br>{{ r.email_klijenta }}</td>
+    <td>{{ r.brend }} {{ r.model }}</td>
+    <td>{{ r.kolicina }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}<p class="nema-rezultata">Još nema rezervacija.</p>{% endif %}
+{% endblock %}

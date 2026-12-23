@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block naslov %}Časovi skijanja – {{ SAJT.naziv }}{% endblock %}
+{% block sadrzaj %}
+<h1>Časovi skijanja</h1>
+<p class="podnaslov">Licencirani instruktori našeg ski centra. Klikni na instruktora da vidiš biografiju i cene časova za osnovni, srednji i napredni nivo.</p>
+{% for i in instruktori %}
+<a class="instruktor-red" href="{{ url_for('instruktor', id=i.id) }}">
+  <div class="instruktor-slika">
+    <img src="{{ url_for('static', filename='slike/' ~ i.slika) }}" alt="{{ i.ime }}" onerror="this.style.visibility='hidden'">
+  </div>
+  <div class="instruktor-info">
+    <h3>{{ i.ime }}</h3>
+    <span class="licenca">{{ i.licenca }}</span>
+    <p class="kratka-bio">{{ i.kratka_biografija }}</p>
+    <span class="link-vise">Biografija i cene časova →</span>
+  </div>
+</a>
+{% endfor %}
+{% endblock %}

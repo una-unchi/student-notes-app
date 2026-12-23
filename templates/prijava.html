@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block naslov %}Za zaposlene – {{ SAJT.naziv }}{% endblock %}
+{% block sadrzaj %}
+<h1 class="prijava-naslov">Prijava za zaposlene</h1>
+<div class="prijava-red">
+  {% for uloga, naslov in [('instruktor', 'Za instruktore'), ('zaposleni', 'Za zaposlene')] %}
+  <form class="forma-kartica" method="post">
+    <h2>{{ naslov }}</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="uloga" value="{{ uloga }}">
+    <label for="email-{{ uloga }}">Email:</label>
+    <input type="email" id="email-{{ uloga }}" name="email" autocomplete="username" required>
+    <label for="sifra-{{ uloga }}">Šifra:</label>
+    <input type="password" id="sifra-{{ uloga }}" name="sifra" autocomplete="current-password" required>
+    <button type="submit" class="dugme dugme-primarno dugme-posalji">Prijavi se</button>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

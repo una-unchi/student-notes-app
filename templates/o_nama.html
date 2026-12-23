@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block naslov %}O nama – {{ SAJT.naziv }}{% endblock %}
+{% block sadrzaj %}
+<div class="tekst-stranica">
+  <h1>O nama</h1>
+  <p>Prodavnica skija <strong>{{ SAJT.naziv }}</strong> osnovana je 2008. godine u Beogradu kao mala radionica za servis skija. Danas smo jedna od vodećih prodavnica ski opreme u Srbiji, sa preko 80 modela skija u ponudi i školom skijanja koja svake sezone obuči više od 500 polaznika.</p>
+  <p>Naš tim čine iskusni prodavci-savetnici, serviseri i licencirani instruktori skijanja. Za nas ne postoji obična kupovina – svakom kupcu pomažemo da pronađe skije koje najbolje odgovaraju njegovom nivou skijanja, težini i stilu vožnje.</p>
+  <p>U ponudi imamo skije četiri vodeća svetska brenda:</p>
+  <ul>
+    <li><strong>Atomic</strong> – precizne trkačke skije i popularni Cloud modeli za žene</li>
+    <li><strong>Fischer</strong> – svestrani all-mountain modeli vrhunskog kvaliteta</li>
+    <li><strong>Elan</strong> – slovenački brend sa legendarnom Ripstick serijom</li>
+    <li><strong>Head</strong> – tehnološki napredne skije za staze i teren van staze</li>
+  </ul>
+  <p>Pored prodaje, omogućavamo i onlajn rezervaciju skija za željene datume, kao i zakazivanje časova skijanja za osnovni, srednji i napredni nivo. Ako imaš bilo koje pitanje za nas možeš da nas pronađeš na adresi: {{ SAJT.adresa }} – ili nam se javi kroz sajt!</p>
+  <a class="dugme dugme-primarno" href="{{ url_for('prijava') }}">Za zaposlene</a>
+</div>
+{% endblock %}
+

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block naslov %}{{ i.ime }} – {{ SAJT.naziv }}{% endblock %}
+{% block sadrzaj %}
+<p class="nazad"><a href="{{ url_for('casovi') }}">← Nazad na časove skijanja</a></p>
+<h1>{{ i.ime }}</h1>
+<div class="detajl-red">
+  <div class="galerija">
+    <div class="slika-glavna">
+      <img src="{{ url_for('static', filename='slike/' ~ i.slika) }}" alt="{{ i.ime }}" onerror="this.style.visibility='hidden'">
+    </div>
+  </div>
+  <div class="info-skije">
+    <span class="licenca">{{ i.nivo_licence }}</span>
+    <p>{{ i.biografija }}</p>
+
+    <h2>Cene časova skijanja (60 minuta):</h2>
+    <div class="cene-lista">
+      {% for c in i.cene | sort(attribute='nivo.redosled') %}
+      <a class="red-cene" href="{{ url_for('cas_forma', id=i.id, nivo=c.nivo_kljuc) }}">
+        <span><strong>{{ c.nivo.naziv }}</strong><br><small>{{ c.nivo.opis }}</small></span>
+        <span class="cena">{{ c.cena }} RSD</span>
+      </a>
+      {% endfor %}
+    </div>
+    <p class="napomena">Klikni na cenu da pošalješ zahtev za čas kod instruktora {{ i.ime }}.</p>
+  </div>
+</div>
+{% endblock %}

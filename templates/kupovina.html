@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_makroi.html" import polje, rezime_slika with context %}
+{% block naslov %}Kupovina skija – {{ SAJT.naziv }}{% endblock %}
+{% block sadrzaj %}
+<h1>Kupovina skija</h1>
+<p class="podnaslov">Unesi svoje lične podatke i izaberi način plaćanja.</p>
+
+<div class="rezime">
+  {{ rezime_slika(s.slika, s.brend ~ ' ' ~ s.model) }}
+  <div>
+    <span class="brend-oznaka">{{ s.brend }}</span>
+    <div class="rezime-naslov">{{ s.model }}</div>
+    <div class="cena-skije">{{ s.cena }} RSD</div>
+  </div>
+</div>
+
+{% if uspeh %}
+<div class="poruka-uspeh">
+  <strong>Hvala na porudžbini!</strong><br>
+  Porudžbina <b>{{ s.brend }} {{ s.model }}</b> je uspešno primljena.<br>
+  Način plaćanja: <b>{{ p.placanje }}</b>.<br>
+  Potvrda kupovine biće poslata na vaš email: <b>{{ p.email }}</b>.
+</div>
+{% else %}
+<form class="forma-kartica" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ polje('ime', 'Ime:') }}
+  {{ polje('prezime', 'Prezime:') }}
+  {{ polje('adresa', 'Adresa:') }}
+  {{ polje('telefon', 'Kontakt telefon:', 'tel') }}
+  {{ polje('email', 'Email:', 'email') }}
+  <fieldset class="polje-placanje">
+    <legend>Opcije plaćanja:</legend>
+    <label class="radio-red"><input type="radio" name="placanje" value="Gotovinom pri preuzimanju" required> Gotovinom pri preuzimanju</label>
+    <label class="radio-red"><input type="radio" name="placanje" value="Platna kartica"> Platnom karticom (Visa / Mastercard / Maestro)</label>
+    <label class="radio-red"><input type="radio" name="placanje" value="Onlajn plaćanje"> Onlajn plaćanje (internet bankarstvo)</label>
+    <label class="radio-red"><input type="radio" name="placanje" value="Na rate"> Na rate (6 ili 12 rata)</label>
+  </fieldset>
+  <button type="submit" class="dugme dugme-primarno dugme-posalji">Završi kupovinu</button>
+</form>
+{% endif %}
+{% endblock %}

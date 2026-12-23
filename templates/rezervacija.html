@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_makroi.html" import filter_panel, kartica with context %}
+{% block naslov %}Rezervacija skija – {{ SAJT.naziv }}{% endblock %}
+{% block sadrzaj %}
+<h1>Rezervacija skija</h1>
+<p class="podnaslov">Izaberi datum od i datum do, filtriraj skije, a zatim klikni na par koji želiš da rezervišeš.</p>
+
+<div class="red-slika-filter">
+  <div class="prostor-za-sliku">
+    <img src="{{ url_for('static', filename='slike/rez-skija.webp') }}" alt="Ski oprema" onerror="this.style.visibility='hidden'">
+  </div>
+  {{ filter_panel(f, true, greska) }}
+</div>
+
+{% if dani > 0 %}
+<p class="info-termin">Rezervacija za period: {{ f.datum_od | datum }} – {{ f.datum_do | datum }} ({{ dani }} {{ 'dan' if dani == 1 else 'dana' }})</p>
+{% endif %}
+
+{% if skije %}
+<div class="mreza-skija">
+  {% for s in skije %}
+    {{ kartica(s, true, '#' if greska else url_for('rezervacija_forma', id=s.id, datum_od=f.datum_od, datum_do=f.datum_do)) }}
+  {% endfor %}
+</div>
+{% else %}
+<p class="nema-rezultata">Nema skija koje odgovaraju izabranim filterima. Pokušaj sa drugačijom kombinacijom.</p>
+{% endif %}
+{% endblock %}
+{% block skripte %}<script src="{{ url_for('static', filename='js/filteri.js') }}"></script>{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_makroi.html" import polje, rezime_slika with context %}
+{% block naslov %}Rezervacija – {{ s.brend }} {{ s.model }}{% endblock %}
+{% block sadrzaj %}
+<h1>Rezervacija skija</h1>
+<p class="podnaslov">Unesi svoje lične podatke da bi završio/la rezervaciju.</p>
+
+<div class="rezime">
+  {{ rezime_slika(s.slika, s.brend ~ ' ' ~ s.model) }}
+  <div>
+    <span class="brend-oznaka">{{ s.brend }}</span>
+    <div class="rezime-naslov">{{ s.model }}</div>
+    <div class="linija">Termin: <b>{% if od and do %}{{ od | datum }} – {{ do | datum }}{% else %}nije izabran{% endif %}</b></div>
+    {% if dani > 0 %}
+    <div class="linija">Broj dana: <b>{{ dani }}</b></div>
+    <div class="cena-skije">Ukupno: {{ s.cena_rezervacija_dan * dani }} RSD</div>
+    {% else %}
+    <div class="cena-skije">{{ s.cena_rezervacija_dan }} RSD / dan</div>
+    {% endif %}
+  </div>
+</div>
+
+{% if uspeh %}
+<div class="poruka-uspeh">
+  <strong>Rezervacija je uspešno prihvaćena!</strong><br>
+  Rezervisane skije: <b>{{ s.brend }} {{ s.model }}</b>.<br>
+  Potvrda rezervacije biće poslata na vaš email: <b>{{ p.email }}</b>.<br>
+  Vidimo se na stazi.
+</div>
+{% else %}
+<form class="forma-kartica" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ polje('ime', 'Ime:') }}
+  {{ polje('prezime', 'Prezime:') }}
+  {{ polje('adresa', 'Adresa:') }}
+  {{ polje('telefon', 'Kontakt telefon:', 'tel') }}
+  {{ polje('datum_rodjenja', 'Datum rođenja:', 'date') }}
+  {{ polje('email', 'Email (na njega stiže potvrda rezervacije):', 'email') }}
+  <button type="submit" class="dugme dugme-primarno dugme-posalji">Rezerviši skije</button>
+</form>
+{% endif %}
+{% endblock %}

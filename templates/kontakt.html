@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_makroi.html" import polje with context %}
+{% block naslov %}Kontakt – {{ SAJT.naziv }}{% endblock %}
+{% block sadrzaj %}
+<h1>Kontakt</h1>
+<p class="podnaslov">Javi nam se – tu smo za sva pitanja o skijama, rezervacijama i časovima.</p>
+
+<div class="kontakt-info">
+  <div><h3>Adresa</h3><p>{{ SAJT.adresa }}</p></div>
+  <div><h3>Telefon</h3><p>{{ SAJT.telefon }}</p></div>
+  <div><h3>Email</h3><p>{{ SAJT.email }}</p></div>
+  <div><h3>Radno vreme</h3><p>{% for r in SAJT.radno_vreme %}{{ r }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p></div>
+</div>
+
+{% if poslato %}
+<div class="poruka-uspeh"><strong>Vaša poruka je uspešno poslata!</strong><br>Odgovorićemo vam u najkraćem roku.</div>
+{% else %}
+<form class="forma-kartica" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ polje('ime', 'Ime i prezime:') }}
+  {{ polje('email', 'Email:', 'email') }}
+  <label for="poruka">Poruka:</label>
+  <textarea id="poruka" name="poruka" rows="5" required></textarea>
+  <button type="submit" class="dugme dugme-primarno dugme-posalji">Pošalji poruku</button>
+</form>
+{% endif %}
+{% endblock %}

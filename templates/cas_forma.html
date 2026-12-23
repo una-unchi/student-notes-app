@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_makroi.html" import polje, rezime_slika with context %}
+{% block naslov %}Zahtev za čas – {{ i.ime }}{% endblock %}
+{% block sadrzaj %}
+<h1>Zahtev za čas skijanja</h1>
+<p class="podnaslov">Unesi osnovne podatke o sebi i pošalji zahtev instruktoru.</p>
+
+<div class="rezime">
+  {{ rezime_slika(i.slika, i.ime) }}
+  <div>
+    <span class="brend-oznaka">Čas skijanja</span>
+    <div class="rezime-naslov">{{ i.ime }}</div>
+    <div class="linija">Nivo: <b>{{ c.nivo.naziv }}</b></div>
+    <div class="cena-skije">{{ c.cena }} RSD / čas (60 min)</div>
+  </div>
+</div>
+
+{% if uspeh %}
+<div class="poruka-uspeh">
+  <strong>Vaš zahtev je uspešno poslat instruktoru {{ i.ime }}!</strong><br>
+  Odgovor instruktora možete očekivati na mejl <b>{{ p.email }}</b> u što kraćem roku.
+</div>
+{% else %}
+<form class="forma-kartica" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ polje('ime', 'Ime:') }}
+  {{ polje('prezime', 'Prezime:') }}
+  {{ polje('telefon', 'Kontakt telefon:', 'tel') }}
+  {{ polje('email', 'Email adresa:', 'email') }}
+  <label for="datum">Datum časa:</label>
+  <input type="date" id="datum" name="datum" min="{{ danas }}" required>
+  <label for="vreme">Vreme početka (čas traje 60 minuta):</label>
+  <select id="vreme" name="vreme" required>
+    {% for v in VREMENA %}<option value="{{ v }}">{{ v }}</option>{% endfor %}
+  </select>
+  <label for="napomena">Napomena (opcionalno):</label>
+  <textarea id="napomena" name="napomena" rows="3"></textarea>
+  <button type="submit" class="dugme dugme-primarno dugme-posalji">Pošalji zahtev za skijanje</button>
+</form>
+{% endif %}
+{% endblock %}

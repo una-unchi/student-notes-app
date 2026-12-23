@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block naslov %}{{ s.brend }} {{ s.model }} – {{ SAJT.naziv }}{% endblock %}
+{% block sadrzaj %}
+<p class="nazad"><a href="{{ url_for('ponuda') }}">← Nazad na ponudu skija</a></p>
+<h1>{{ s.brend }} {{ s.model }}</h1>
+<p class="podnaslov">{{ s.namena }}</p>
+<div class="detajl-red">
+  <div class="galerija">
+    <div class="slika-glavna">
+      <img src="{{ url_for('static', filename='slike/' ~ s.slika) }}" alt="{{ s.brend }} {{ s.model }}" onerror="this.style.visibility='hidden'">
+    </div>
+  </div>
+  <div class="info-skije">
+    <span class="brend-oznaka">{{ s.brend }}</span>
+    <div class="velika-cena">{{ s.cena }} RSD</div>
+
+    <h2>Glavne karakteristike:</h2>
+    <table class="tabela-karakteristike">
+      <tr><td>Namena</td><td>{{ s.namena }}</td></tr>
+      <tr><td>Nivo skijanja</td><td>{{ NIVOI.get(s.nivo_skijasa, s.nivo_skijasa) }}</td></tr>
+      <tr><td>Dostupne dužine: </td><td>{{ s.duzina | round | int }} cm</td></tr>
+      <tr><td>Radius</td><td>{{ s.radius }} m</td></tr>
+      <tr><td>Talija (širina pod vezom)</td><td>{{ s.talija }} mm</td></tr>
+      <tr><td>Težina skije</td><td>{{ s.tezina }} kg</td></tr>
+      <tr><td>Cena rezervacije</td><td>{{ s.cena_rezervacija_dan }} RSD / dan</td></tr>
+    </table>
+
+    <p class="opis-skije">{{ s.opis }}</p>
+    <div class="dugmad-detajl">
+      <a class="dugme dugme-zuto dugme-veliko" href="{{ url_for('kupovina', id=s.id) }}">Kupi skije</a>
+      <a class="dugme dugme-sekundarno" href="{{ url_for('rezervacija') }}">Rezerviši umesto kupovine</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

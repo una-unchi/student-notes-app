@@ -1,0 +1,77 @@
+{% macro polje(ime, naslov, tip='text') %}
+<label for="{{ ime }}">{{ naslov }}</label>
+<input type="{{ tip }}" id="{{ ime }}" name="{{ ime }}" required>
+{% endmacro %}
+
+{% macro izbor(ime, naslov, opcije, trenutno) %}
+<div class="polje">
+  <span class="filter-label">{{ naslov }}</span>
+  <select name="{{ ime }}">
+    {% for v, t in opcije %}<option value="{{ v }}" {{ 'selected' if trenutno == v }}>{{ t }}</option>{% endfor %}
+  </select>
+</div>
+{% endmacro %}
+
+{% macro filter_panel(f, rez=false, greska=false) %}
+<form class="panel-filter" method="get">
+  <h2>Filter</h2>
+  <div class="polje">
+    <span class="filter-label">Brend:</span>
+    <div class="cbx-grupa">
+      {% for b in BRENDOVI %}
+      <label><input type="checkbox" name="brend" value="{{ b }}" {{ 'checked' if b in f.brendovi }}> {{ b }}</label>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="tri-u-redu">
+    {{ izbor('velicina', 'Dužina skija:', OPCIJE.velicina, f.velicina) }}
+    {{ izbor('nivo', 'Nivo skijanja:', OPCIJE.nivo, f.nivo) }}
+    {{ izbor('cena', 'Cena:', OPCIJE.cena, f.cena) }}
+  </div>
+  {% if rez %}
+  <div class="polje">
+    <span class="filter-label">Termin rezervacije:</span>
+    <div class="dva-u-redu">
+      <div><span class="filter-label">Datum od:</span><input type="date" name="datum_od" value="{{ f.datum_od }}"></div>
+      <div><span class="filter-label">Datum do:</span><input type="date" name="datum_do" value="{{ f.datum_do }}"></div>
+    </div>
+    {% if greska %}<p class="greska-datuma">Datum <b>do</b> mora biti posle datuma <b>od</b>.</p>{% endif %}
+  </div>
+  {% endif %}
+  <div class="dugmad-filtera">
+    <button type="submit" class="dugme dugme-primarno">Primeni filtere</button>
+    <a class="dugme dugme-sekundarno" href="{{ request.path }}">Poništi filtere</a>
+  </div>
+</form>
+{% endmacro %}
+
+{% macro kartica(s, rez, href) %}
+<a class="kartica-skije" href="{{ href }}">
+  <div class="okvir-slike">
+    <img src="{{ url_for('static', filename='slike/' ~ s.slika) }}" alt="{{ s.brend }} {{ s.model }}" onerror="this.style.visibility='hidden'">
+  </div>
+  <div class="telo-kartice">
+    <span class="brend-oznaka">{{ s.brend }}</span>
+    <h3>{{ s.model }}</h3>
+    <ul>
+      <li>Nivo: {{ NIVOI.get(s.nivo_skijasa, s.nivo_skijasa) }}</li>
+      <li>Namena: {{ s.namena }}</li>
+      <li>Dostupne dužine: {{ s.duzina | round | int }} cm</li>
+      {% if not rez %}<li>Radius: {{ s.radius }} m</li>{% endif %}
+    </ul>
+    {% if rez %}
+    <div class="cena-skije">{{ s.cena_rezervacija_dan }} RSD <small>/ dan</small></div>
+    <span class="dugme dugme-primarno dugme-kartica">Rezerviši</span>
+    {% else %}
+    <div class="cena-skije">{{ s.cena }} RSD</div>
+    <span class="dugme dugme-zuto dugme-kartica">Detaljnije</span>
+    {% endif %}
+  </div>
+</a>
+{% endmacro %}
+
+{% macro rezime_slika(slika, alt) %}
+<div class="rezime-slika">
+  <img src="{{ url_for('static', filename='slike/' ~ slika) }}" alt="{{ alt }}" onerror="this.style.visibility='hidden'">
+</div>
+{% endmacro %}

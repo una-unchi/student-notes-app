@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block naslov %}Moji časovi – {{ SAJT.naziv }}{% endblock %}
+{% macro termin(r) %}{% if r.datum_termina %}{{ r.datum_termina | datum }} {{ r.vreme_od }}–{{ r.vreme_do }}{% else %}nije izabran{% endif %}{% endmacro %}
+{% macro nivo(r) %}{{ NIVOI_CASA[r.nivo][0] if r.nivo in NIVOI_CASA else (r.nivo or '') }}{% endmacro %}
+{% block sadrzaj %}
+<div class="panel-vrh">
+  <h1>Dobrodošli, {{ ja.ime_instruktora }} {{ ja.prezime_instruktora }}</h1>
+  <form method="post" action="{{ url_for('odjava') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="dugme dugme-sekundarno">Odjavi se</button>
+  </form>
+</div>
+
+<h2>Zahtevi za časove</h2>
+{% if zahtevi %}
+<div class="tabela-okvir">
+<table class="tabela-podaci">
+  <tr><th>Termin</th><th>Klijent</th><th>Kontakt</th><th>Nivo</th><th>Napomena</th><th>Odgovor</th></tr>
+  {% for z in zahtevi %}
+  <tr>
+    <td>{{ termin(z) }}</td>
+    <td>{{ z.ime_klijenta }} {{ z.prezime_klijenta }}</td>
+    <td>{{ z.telefon_klijenta }}<br>{{ z.email_klijenta }}</td>
+    <td>{{ nivo(z) }}</td>
+    <td>{{ z.napomena or '' }}</td>
+    <td>
+      <form class="odgovor" method="post" action="{{ url_for('odgovori_na_zahtev', sifra=z.sifra_zahteva) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" name="odgovor" value="prihvacen" class="dugme dugme-primarno">Prihvati</button>
+        <button type="submit" name="odgovor" value="odbijen" class="dugme dugme-sekundarno">Odbij</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}<p class="nema-rezultata">Nema novih zahteva.</p>{% endif %}
+
+<h2>Časovi po datumima</h2>
+{% if casovi %}
+<div class="tabela-okvir">
+<table class="tabela-podaci">
+  <tr><th>Vreme</th><th>Klijent</th><th>Kontakt</th><th>Nivo</th><th>Napomena</th></tr>
+  {% for c in casovi %}
+  {% if loop.changed(c.datum_termina) %}
+  <tr class="red-datum"><td colspan="5">{{ (c.datum_termina | datum) or 'Bez izabranog datuma' }}</td></tr>
+  {% endif %}
+  <tr>
+    <td>{% if c.vreme_od %}{{ c.vreme_od }}–{{ c.vreme_do }}{% endif %}</td>
+    <td>{{ c.ime_klijenta }} {{ c.prezime_klijenta }}</td>
+    <td>{{ c.telefon_klijenta }}<br>{{ c.email_klijenta }}</td>
+    <td>{{ nivo(c) }}</td>
+    <td>{{ c.napomena or '' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}<p class="nema-rezultata">Još nema prihvaćenih časova.</p>{% endif %}
+{% endblock %}

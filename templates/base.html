@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block naslov %}{{ SAJT.naziv }} – prodavnica i rezervacija skija{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/stil.css') }}">
+</head>
+<body>
+  <header class="top-pojas">
+    <img src="{{ url_for('static', filename='slike/ski-glavna.jpg') }}" alt="Slika skijaša">
+  </header>
+
+  <nav class="glavni-meni" aria-label="Glavni meni">
+    <a class="nav-brend" href="{{ url_for('index') }}"></a>
+    <ul>
+      {% for kljuc, tekst, ruta in [
+        ('ponuda', 'Ponuda skija', 'ponuda'),
+        ('rezervacija', 'Rezervacija skija', 'rezervacija'),
+        ('casovi', 'Časovi skijanja', 'casovi'),
+        ('kontakt', 'Kontakt', 'kontakt'),
+        ('onama', 'O nama', 'o_nama')] %}
+      <li><a href="{{ url_for(ruta) }}" class="{{ 'aktuelna' if meni == kljuc }}">{{ tekst }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  <main class="sadrzaj">
+    {% for poruka in get_flashed_messages() %}<p class="greska-datuma">{{ poruka }}</p>{% endfor %}
+    {% block sadrzaj %}{% endblock %}
+  </main>
+
+  <footer class="podnozje">
+    <div class="sadrzaj-podnozja">
+      <div><strong>SKI CENTAR „{{ SAJT.naziv }}“</strong><br>{{ SAJT.adresa }}</div>
+      <div>Telefon: {{ SAJT.telefon }}<br>Email: {{ SAJT.email }}</div>
+      <div>Radno vreme:<br>{{ SAJT.radno_vreme | join('<br>' | safe) }}</div>
+    </div>
+  </footer>
+  {% block skripte %}{% endblock %}
+</body>
+</html>
