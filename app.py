@@ -57,7 +57,7 @@ class Instruktori(db.Model):
     kratka_biografija = db.Column(db.Text, nullable=False)
 
     @property
-    def id(self):  # sabloni koriste i.id
+    def id(self):  
         return self.JMBG_instruktora
 
     @property
@@ -69,7 +69,7 @@ class Instruktori(db.Model):
         return f"Licenca: {self.nivo_licence}"
 
     @property
-    def slika(self):  # static/slike/instruktor-<JMBG>.jpg
+    def slika(self):  
         return f"instruktor-{self.JMBG_instruktora}.jpg"
 
     @property
@@ -89,7 +89,7 @@ class Cenovnik(db.Model):
     __tablename__ = "cenovnik"
     __table_args__ = {"mysql_engine": "InnoDB", "mysql_charset": "utf8mb4"}
     JMBG_instruktora = db.Column(db.String(50), db.ForeignKey("instruktori.JMBG_instruktora"), primary_key=True)
-    nivo_skijasa = db.Column(db.String(50), primary_key=True)  # osnovni / srednji / napredni
+    nivo_skijasa = db.Column(db.String(50), primary_key=True)  
     cena_casa = db.Column(db.Integer, nullable=False)
 
 class Slanje_zahteva(db.Model):
@@ -141,11 +141,11 @@ class Skije(db.Model):
     namena = db.Column(db.String(120), nullable=False)
 
     @property
-    def id(self):  # sabloni koriste s.id
+    def id(self):  
         return self.sifra_skija
 
     @property
-    def slika(self):  # static/slike/<sifra_skija>.jpg
+    def slika(self):  
         return f"{self.sifra_skija}.jpg"
 
 class Narudzbine(db.Model):
@@ -228,40 +228,6 @@ def reset_db():
     print("Tabele su ponovo napravljene.")
 
 
-@app.cli.command("demo")
-def demo():
-    """Upisuje probne podatke."""
-    if not db.session.get(Skije, "SK1"):
-        db.session.add(Skije(sifra_skija="SK1", brend="Atomic", model="Redster", duzina=165,
-                             tezina=3.5, nivo_skijasa="srednji", terenski_tip="staza", cena=450,
-                             cena_rezervacija_dan=20, radius=14.5, talija=68,
-                             kolicina_na_lageru=3, opis="Probne skije", namena="karving"))
-    if not db.session.get(Instruktori, "1"):
-        db.session.add(Instruktori(JMBG_instruktora="1", ime_instruktora="Petar",
-                                   prezime_instruktora="Petrović", datum_rodjenja=date(1990, 1, 1),
-                                   telefon_instruktora="060000000", nivo_licence="A",
-                                   email_instruktora="petar@example.com",
-                                   biografija="Probna biografija", kratka_biografija="Instruktor"))
-        db.session.flush()
-        for nivo, cena in (("osnovni", 3000), ("srednji", 3500), ("napredni", 4000)):
-            db.session.add(Cenovnik(JMBG_instruktora="1", nivo_skijasa=nivo, cena_casa=cena))
-    db.session.commit()
-    print("Probni podaci su upisani.")
-
-
-@app.cli.command("pripremi-prijavu")
-def pripremi_prijavu():
-    """Dodaje kolonu za mejl zaposlenih. Ne briše podatke."""
-    try:
-        db.session.execute(text("ALTER TABLE finansijska_sluzba ADD COLUMN email_zaposlenog VARCHAR(120) NULL"))
-        db.session.commit()
-        print("Dodata kolona email_zaposlenog.")
-    except OperationalError as greska:
-        db.session.rollback()
-        if greska.orig.args[0] != 1060:  # 1060 = kolona već postoji
-            raise
-        print("Kolona email_zaposlenog već postoji.")
-
 
 SAJT = {
     "naziv": "Bela Staza",
@@ -324,7 +290,6 @@ def datum_filter(tekst):
     return d.strftime("%d.%m.%Y.") if d else ""
 
 def iz_forme(*polja):
-    """Uzima samo navedena polja iz forme (ostala se ignorišu) i skida razmake."""
     return {k: request.form.get(k, "").strip() for k in polja}
 
 def novi_klijent(p):
@@ -338,11 +303,10 @@ def novi_klijent(p):
     return k
 
 
-ZAUZETO = "zauzeto"  # vrednost iz kolone status_skija koja znači da skija nije slobodna
+ZAUZETO = "zauzeto"  
 
 
 def slobodna(s, od, do):
-    """Da li postoji bar jedan slobodan par skija u periodu od-do."""
     blokirana = db.session.scalar(db.select(db.func.count()).select_from(Dostupnost_skija).where(
         Dostupnost_skija.sifra_skija == s.sifra_skija,
         Dostupnost_skija.datum.between(od, do),
@@ -492,7 +456,6 @@ def instruktor(id):
 
 
 def nadji_ili_dodaj_termin(datum, vreme_od):
-    """Vraća šifru termina; ako termin ne postoji u tabeli termini, upisuje ga."""
     red = db.session.execute(text("""
         SELECT sifra_termina FROM termini
         WHERE datum_termina = :datum AND vreme_od = :vreme_od
@@ -509,7 +472,6 @@ def nadji_ili_dodaj_termin(datum, vreme_od):
 
 
 def instruktor_zauzet(jmbg, sifra_termina):
-    """Da li instruktor već ima prihvaćen čas u tom terminu."""
     return db.session.execute(text("""
         SELECT sifra_zahteva FROM slanje_zahteva
         WHERE JMBG_instruktora = :jmbg AND sifra_termina = :termin
@@ -567,9 +529,6 @@ def o_nama():
     return render_template("o_nama.html", meni="onama")
 
 
-# ---------- Prijava i stranice za zaposlene ----------
-
-# uloga: (tabela, kolona sa mejlom, kolona sa JMBG-om koji služi kao šifra)
 KORISNICI = {
     "instruktor": ("instruktori", "email_instruktora", "JMBG_instruktora"),
     "zaposleni": ("finansijska_sluzba", "email_zaposlenog", "JMBG_zaposlenog"),
@@ -583,14 +542,12 @@ def nadji_korisnika(uloga, email):
 
 
 def prijavljen(uloga):
-    """Vraća prijavljenog korisnika, ili None ako niko nije prijavljen u toj ulozi."""
     if session.get("uloga") != uloga:
         return None
     return nadji_korisnika(uloga, session["email"])
 
 
 def sifra_tacna(uloga, korisnik, sifra):
-    """Šifra je JMBG korisnika iz baze."""
     return sifra == str(korisnik[KORISNICI[uloga][2]]).strip()
 
 
@@ -648,7 +605,6 @@ def odgovori_na_zahtev(sifra):
     if odgovor not in ("prihvacen", "odbijen"):
         abort(400)
     jmbg = ja["JMBG_instruktora"]
-    # instruktor može da odgovori samo na zahtev koji je poslat njemu
     zahtev = db.session.execute(text("""
         SELECT sifra_termina FROM slanje_zahteva
         WHERE sifra_zahteva = :sifra AND JMBG_instruktora = :jmbg AND status_zahteva = 'na cekanju'
