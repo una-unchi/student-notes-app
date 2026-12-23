@@ -299,7 +299,7 @@ def novi_klijent(p):
         adresa_klijenta=p.get("adresa"),
         datum_rodjenja=parse_datum(request.form.get("datum_rodjenja", "")))
     db.session.add(k)
-    db.session.flush()  # dodeljuje sifra_klijenta
+    db.session.flush()  
     return k
 
 
